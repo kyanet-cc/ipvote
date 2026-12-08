@@ -32,6 +32,12 @@ export const RUNNERS = [
 ];
 
 export const SOURCES = [
+  { id: "worldip", name: "worldip.io", url: (ip) => `https://worldip.io/${ip}`, site: "https://worldip.io/developers", limit: "1000/day per IP, keyless (GeoLite2 + IPinfo Lite data)", key: null,
+    parse: (j) => ({ cc: cc2(j.country?.code), country: s(j.country?.name), region: s(j.region), city: s(j.city), asn: num(j.asn?.number), org: s(j.org?.name || j.asn?.name), cidr: s(j.cidr) }) },
+  { id: "ip99", name: "ip99.com", url: (ip) => `https://ip99.com/v1/ip/${ip}`, site: "https://ip99.com", limit: "keyless, fair use", key: null,
+    parse: (j) => ({ cc: cc2(j.geo?.country), region: s(j.geo?.region), city: s(j.geo?.city), asn: num(j.network?.asn), lat: f(j.geo?.lat), lon: f(j.geo?.lon) }) },
+  { id: "javier", name: "ipinfo.javiervalencia.net", url: (ip) => `https://ipinfo.javiervalencia.net/${ip}`, site: "https://javiervalencia.net", limit: "keyless, no ASN", key: null,
+    parse: (j) => ({ cc: cc2(j.country_code), country: s(j.country), region: s(j.region), city: s(j.city), lat: f(j.latitude), lon: f(j.longitude) }) },
   { id: "whatsmyipnow", name: "whatsmyip.now", url: (ip) => `https://whatsmyip.now/api/v1/lookup/${ip}`, site: "https://whatsmyip.now/api", limit: "30/min per IP, keyless", key: null,
     parse: (j) => j.error ? null : ({ cc: cc2(j.country_code), country: s(j.country), region: s(j.region), city: s(j.city), asn: num(j.asn), org: s(j.isp), lat: f(j.latitude), lon: f(j.longitude) }) },
   { id: "ipconfigis", name: "ipconfig.is", url: (ip) => `https://ipconfig.is/json/${ip}`, site: "https://ipconfig.is/api", limit: "40 req / 20 s, keyless", key: null,

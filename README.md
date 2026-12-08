@@ -1,6 +1,6 @@
 # ipvote
 
-Free IP geolocation APIs disagree. `ipvote` asks about 30 of them at once and tells you what most of them say about the country, city and ASN of an address.
+Free IP geolocation APIs disagree. `ipvote` asks about 35 of them at once and tells you what most of them say about the country, city and ASN of an address.
 
 ```
 $ npx github:kyanet-cc/ipvote 81.2.69.142
@@ -38,6 +38,8 @@ console.log(consensus.country.code, consensus.asn.number);
 ```
 
 ## How the vote works
+
+Votes are weighted by how well each source did against 70 RIPE Atlas anchors (see `src/accuracy.mjs`). Use `--plain` for one source one vote.
 
 - **Country**: one vote per geolocation source. Registry sources (Team Cymru, NoToolkit) count half. Confidence is `high` with 3+ voters and 85% agreement, `medium` at 60%, else `low`.
 - **City**: only sources that agree with the winning country vote. Sources that return identical coordinates count as one voice, since they almost certainly share a database.

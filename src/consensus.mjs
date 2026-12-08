@@ -20,14 +20,14 @@ function tally(items) { // items: [{key, weight, label, id}]
 }
 const level = (share, voters) => (voters >= 3 && share >= 0.85 ? "high" : voters >= 2 && share >= 0.6 ? "medium" : "low");
 
-export function buildConsensus(results, regionNames) {
+export function buildConsensus(results, regionNames, W = {}) {
   const ok = results.filter((r) => r.status === "ok" && r.data);
   const geo = ok.filter((r) => r.data.cc && !r.data.regCountry);
   const reg = ok.filter((r) => r.data.cc && r.data.regCountry);
   const out = { country: null, city: null, region: null, asn: null, coordinates: null, registered_country: null, notes: [] };
 
   // country: one vote per answering geo source, registry sources count half
-  const cVotes = [...geo.map((r) => ({ key: r.data.cc, weight: 1, label: r.data.country || r.data.cc, id: r.id })), ...reg.map((r) => ({ key: r.data.cc, weight: 0.5, label: r.data.cc, id: r.id }))];
+  const cVotes = [...geo.map((r) => ({ key: r.data.cc, weight: W[r.id]?.country ?? 1, label: r.data.country || r.data.cc, id: r.id })), ...reg.map((r) => ({ key: r.data.cc, weight: 0.5, label: r.data.cc, id: r.id }))];
   const ct = tally(cVotes);
   if (ct.length) {
     const w = ct[0], total = cVotes.reduce((a, b) => a + b.weight, 0);
@@ -55,9 +55,9 @@ export function buildConsensus(results, regionNames) {
     seen.get(k).ids.push(r.id);
   }
   const cityItems = [];
-  for (const v of voices) if (v.d.city) cityItems.push({ key: norm(v.d.city), weight: 1, label: v.d.city, id: v.ids[0], all: v.ids });
+  for (const v of voices) if (v.d.city) cityItems.push({ key: norm(v.d.city), weight: Math.max(...v.ids.map((i) => W[i]?.city ?? 1)), label: v.d.city, id: v.ids[0], all: v.ids });
   // sources without coords but with a city also vote, unless same city already counted from a coord-voice of that source
-  for (const r of inCountry) if (r.data.city && !voices.some((v) => v.ids.includes(r.id))) cityItems.push({ key: norm(r.data.city), weight: 1, label: r.data.city, id: r.id, all: [r.id] });
+  for (const r of inCountry) if (r.data.city && !voices.some((v) => v.ids.includes(r.id))) cityItems.push({ key: norm(r.data.city), weight: W[r.id]?.city ?? 1, label: r.data.city, id: r.id, all: [r.id] });
   const cty = tally(cityItems);
   if (cty.length) {
     const w = cty[0], total = cityItems.reduce((a, b) => a + b.weight, 0);

@@ -1,12 +1,13 @@
 import { SOURCES, RUNNERS } from "./sources.mjs";
 import { buildConsensus } from "./consensus.mjs";
+import { WEIGHTS } from "./accuracy.mjs";
 
 export { SOURCES, RUNNERS, buildConsensus };
 
 const UA = "ipvote (+https://github.com/kyanet-cc/ipvote)";
 
 /** Ask every usable source about one IP and return { ip, sources, consensus }. */
-export async function lookup(ip, { env = process.env, timeout = 6000, only = [], exclude = [] } = {}) {
+export async function lookup(ip, { env = process.env, timeout = 6000, only = [], exclude = [], weighted = true } = {}) {
   const all = [...SOURCES, ...RUNNERS].filter((s) => (!only.length || only.includes(s.id)) && !exclude.includes(s.id));
   const run = async (src) => {
     const t0 = Date.now();
@@ -27,5 +28,5 @@ export async function lookup(ip, { env = process.env, timeout = 6000, only = [],
     }
   };
   const sources = await Promise.all(all.map(run));
-  return { ip, sources, consensus: buildConsensus(sources, new Intl.DisplayNames(["en"], { type: "region" })) };
+  return { ip, sources, consensus: buildConsensus(sources, new Intl.DisplayNames(["en"], { type: "region" }), weighted ? WEIGHTS : {}) };
 }

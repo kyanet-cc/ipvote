@@ -5,7 +5,7 @@ const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); if (i < 0) return null; return args.splice(i, 2)[1]; };
 const has = (n) => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
 if (has("-h") || has("--help") || !args.length) {
-  console.log(`ipvote <ip> [--json] [--table] [--only a,b] [--exclude a,b] [--timeout ms]
+  console.log(`ipvote <ip> [--json] [--table] [--plain] [--only a,b] [--exclude a,b] [--timeout ms]
 ipvote --list
 
 Asks about 30 free IP data sources at once and prints a voted consensus
@@ -14,11 +14,11 @@ IPLOCATE_KEY, IP2LOCATION_KEY.`);
   process.exit(0);
 }
 if (has("--list")) { for (const s of [...SOURCES, ...RUNNERS]) console.log(`${s.id.padEnd(14)} ${s.name.padEnd(22)} ${s.limit}`); process.exit(0); }
-const json = has("--json"), table = has("--table");
+const json = has("--json"), table = has("--table"), plain = has("--plain");
 const only = (flag("--only") || "").split(",").filter(Boolean), exclude = (flag("--exclude") || "").split(",").filter(Boolean);
 const timeout = Number(flag("--timeout")) || 6000;
 const ip = args[0];
-const r = await lookup(ip, { only, exclude, timeout });
+const r = await lookup(ip, { only, exclude, timeout, weighted: !plain });
 if (json) { console.log(JSON.stringify(r, null, 2)); process.exit(0); }
 const c = r.consensus, pct = (x) => (x ? `${x.votes}/${x.of} ${x.confidence}` : "");
 const answered = r.sources.filter((s) => s.status === "ok").length;
